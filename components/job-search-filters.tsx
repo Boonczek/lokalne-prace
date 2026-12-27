@@ -1,6 +1,6 @@
 import { categoryToSlug, type JobFilter } from "@/lib/categories";
 import { COMMUNE_FILTERS, type CommuneFilter } from "@/lib/communes";
-import { TOWN_FILTERS, type TownFilter } from "@/lib/home-query";
+import type { TownFilter } from "@/lib/home-query";
 
 type JobSearchFiltersProps = {
   query: string;
@@ -49,13 +49,14 @@ export function JobSearchFilters({ query, town, commune, category }: JobSearchFi
 
         <label className="block text-sm font-medium text-stone-800">
           Miejscowość
-          <select name="miejscowosc" defaultValue={town} className={fieldClassName}>
-            {TOWN_FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <input
+            type="text"
+            name="miejscowosc"
+            defaultValue={town}
+            placeholder="Np. Wolsztyn, Tuchorza"
+            autoComplete="off"
+            className={fieldClassName}
+          />
         </label>
       </div>
 

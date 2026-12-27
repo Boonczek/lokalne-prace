@@ -44,7 +44,7 @@ export default function HomePage({ searchParams }: HomePageProps) {
 function HomeFallback() {
   return (
     <>
-      <JobSearchFilters query="" town="wszystkie" commune="wszystkie" category="Wszystkie" />
+      <JobSearchFilters query="" town="" commune="wszystkie" category="Wszystkie" />
       <CategoryFilter active="Wszystkie" />
       <JobsSkeleton />
     </>
