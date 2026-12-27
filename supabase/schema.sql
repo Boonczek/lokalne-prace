@@ -11,6 +11,7 @@ create table if not exists public.jobs (
   location text not null,
   price text not null,
   contact text not null,
+  image_url text,
   created_at timestamptz not null default now(),
   active boolean not null default true,
   constraint jobs_title_length check (char_length(title) between 3 and 80),
@@ -20,6 +21,9 @@ create table if not exists public.jobs (
   constraint jobs_price_length check (char_length(price) between 1 and 40),
   constraint jobs_contact_length check (char_length(contact) between 3 and 80)
 );
+
+-- Jeśli tabela jobs już istnieje, dopisz kolumnę na adres zdjęcia.
+alter table public.jobs add column if not exists image_url text;
 
 create index if not exists jobs_active_created_at_idx
   on public.jobs (active, created_at desc);
@@ -51,6 +55,26 @@ create policy "Public can insert jobs"
 grant usage on schema public to anon, authenticated;
 grant select, insert on table public.jobs to anon, authenticated;
 
+-- Publiczny bucket na zdjęcia ogłoszeń.
+insert into storage.buckets (id, name, public)
+values ('job-images', 'job-images', true)
+on conflict (id) do update
+set public = true;
+
+drop policy if exists "Public can read job images" on storage.objects;
+create policy "Public can read job images"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'job-images');
+
+drop policy if exists "Public can upload job images" on storage.objects;
+create policy "Public can upload job images"
+  on storage.objects
+  for insert
+  to anon, authenticated
+  with check (bucket_id = 'job-images');
+
 -- Opcjonalne dane przykładowe. Odkomentuj i uruchom, jeśli chcesz zobaczyć karty na stronie głównej.
 -- insert into public.jobs (title, description, category, location, price, contact, active)
 -- values
@@ -58,7 +82,7 @@ grant select, insert on table public.jobs to anon, authenticated;
 --     'Przycinanie żywopłotu',
 --     'Przytnę żywopłot przy domu jednorodzinnym. Mam własne nożyce i wywiozę gałęzie.',
 --     'Ogród',
---     'Kraków, Podgórze',
+--     'Wolsztyn',
 --     '150 zł',
 --     '500 123 456',
 --     true
@@ -67,7 +91,7 @@ grant select, insert on table public.jobs to anon, authenticated;
 --     'Sprzątanie mieszkania po remoncie',
 --     'Posprzątam mieszkanie 50 m² po remoncie: kurz, okna i podłogi. Termin w weekend.',
 --     'Sprzątanie',
---     'Warszawa, Mokotów',
+--     'Siedlec',
 --     'do uzgodnienia',
 --     'kontakt@example.com',
 --     true
@@ -76,7 +100,7 @@ grant select, insert on table public.jobs to anon, authenticated;
 --     'Wymiana kranu w kuchni',
 --     'Wymienię cieknący kran. Części po stronie zlecającego, dojazd w godzinach popołudniowych.',
 --     'Naprawy',
---     'Gdańsk, Wrzeszcz',
+--     'Przemęt',
 --     '80 zł',
 --     '+48 600 700 800',
 --     true
@@ -85,7 +109,7 @@ grant select, insert on table public.jobs to anon, authenticated;
 --     'Pomoc przy przeprowadzce',
 --     'Pomogę znieść kartony i meble z 2. piętra. Potrzebne dwie osoby, najlepiej w sobotę rano.',
 --     'Inne',
---     'Wrocław, Krzyki',
+--     'Wolsztyn, Karpicko',
 --     '40 zł/h',
 --     'wiadomość SMS na 501 222 333',
 --     true

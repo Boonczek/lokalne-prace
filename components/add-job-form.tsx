@@ -72,7 +72,7 @@ export function AddJobForm({ configured }: AddJobFormProps) {
           required
           minLength={2}
           maxLength={80}
-          placeholder="Np. Kraków, Podgórze"
+          placeholder="Np. Wolsztyn, Siedlec"
           className={fieldClassName}
           disabled={!configured || pending}
         />
@@ -80,14 +80,19 @@ export function AddJobForm({ configured }: AddJobFormProps) {
 
       <label className="block text-sm font-medium text-stone-800">
         Cena
-        <input
-          name="price"
-          required
-          maxLength={40}
-          placeholder="Np. 80 zł / do uzgodnienia"
-          className={fieldClassName}
-          disabled={!configured || pending}
-        />
+        <span className="relative mt-1.5 block">
+          <input
+            name="price"
+            required
+            maxLength={40}
+            placeholder="Np. 80 albo do uzgodnienia"
+            className={`${fieldClassName} mt-0 pr-12`}
+            disabled={!configured || pending}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-stone-500">
+            zł
+          </span>
+        </span>
       </label>
 
       <label className="block text-sm font-medium text-stone-800">
@@ -101,6 +106,22 @@ export function AddJobForm({ configured }: AddJobFormProps) {
           className={fieldClassName}
           disabled={!configured || pending}
         />
+      </label>
+
+      <label className="block text-sm font-medium text-stone-800">
+        Zdjęcie (opcjonalnie)
+        <input
+          name="image"
+          type="file"
+          accept="image/*"
+          className={`${fieldClassName} file:mr-3 file:rounded-full file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-emerald-900`}
+          disabled={!configured || pending}
+        />
+        <span className="mt-1.5 block text-xs font-normal leading-5 text-stone-500">
+          {configured
+            ? "Jedno zdjęcie, maksymalnie 5 MB. Możesz pominąć to pole."
+            : "Wysyłka zdjęcia wymaga konfiguracji Supabase. Formularz nadal możesz obejrzeć."}
+        </span>
       </label>
 
       {state.error ? (

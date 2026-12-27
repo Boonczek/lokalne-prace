@@ -9,9 +9,15 @@ export type Job = {
   location: string;
   price: string;
   contact: string;
+  image_url: string | null;
   created_at: string;
   active: boolean;
 };
+
+export const JOB_IMAGES_BUCKET = "job-images";
+
+const JOB_SELECT =
+  "id, title, description, category, location, price, contact, image_url, created_at, active";
 
 export type JobsResult =
   | { status: "unconfigured" }
@@ -61,6 +67,10 @@ function friendlyQueryError(errorMessage: string): string {
     return "Nie znaleziono tabeli jobs w Supabase. Uruchom plik supabase/schema.sql w edytorze SQL.";
   }
 
+  if (lower.includes("image_url")) {
+    return "Brak kolumny image_url w tabeli jobs. Uruchom plik supabase/migrate-image-url.sql w edytorze SQL.";
+  }
+
   if (lower.includes("invalid api key") || lower.includes("jwt")) {
     return "Klucz Supabase jest nieprawidłowy. Sprawdź NEXT_PUBLIC_SUPABASE_ANON_KEY w pliku .env.local.";
   }
@@ -76,7 +86,7 @@ export async function fetchActiveJobs(category?: JobCategory): Promise<JobsResul
 
   let query = supabase
     .from("jobs")
-    .select("id, title, description, category, location, price, contact, created_at, active")
+    .select(JOB_SELECT)
     .eq("active", true)
     .order("created_at", { ascending: false });
 
@@ -101,7 +111,7 @@ export async function fetchActiveJob(id: string): Promise<JobResult> {
 
   const { data, error } = await supabase
     .from("jobs")
-    .select("id, title, description, category, location, price, contact, created_at, active")
+    .select(JOB_SELECT)
     .eq("id", id)
     .eq("active", true)
     .maybeSingle();

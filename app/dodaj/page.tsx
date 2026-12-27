@@ -15,7 +15,7 @@ export default function AddJobPage() {
       <div>
         <h1 className="text-3xl font-semibold tracking-tight text-stone-900">Dodaj ogłoszenie</h1>
         <p className="mt-2 text-sm leading-6 text-stone-600">
-          Opisz pracę, podaj lokalizację i kontakt. Ogłoszenie pojawi się na liście od razu po publikacji.
+          Opisz pracę, podaj lokalizację z powiatu wolsztyńskiego i kontakt. Zdjęcie jest opcjonalne. Ogłoszenie pojawi się na liście od razu po publikacji.
         </p>
       </div>
 

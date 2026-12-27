@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { excerpt, formatJobDate } from "@/lib/format";
+import { JobImage } from "@/components/job-image";
+import { excerpt, formatJobDate, formatJobPrice } from "@/lib/format";
 import type { Job } from "@/lib/supabase";
 
 const CATEGORY_STYLES: Record<Job["category"], string> = {
@@ -19,13 +20,14 @@ export function JobCard({ job }: JobCardProps) {
       href={`/ogloszenie/${job.id}`}
       className="block rounded-3xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
+      {job.image_url ? <JobImage src={job.image_url} alt={job.title} variant="thumb" /> : null}
       <div className="flex items-start justify-between gap-3">
         <span
           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${CATEGORY_STYLES[job.category]}`}
         >
           {job.category}
         </span>
-        <span className="text-sm font-semibold text-emerald-800">{job.price}</span>
+        <span className="text-sm font-semibold text-emerald-800">{formatJobPrice(job.price)}</span>
       </div>
       <h2 className="mt-3 text-lg font-semibold tracking-tight text-stone-900">{job.title}</h2>
       <p className="mt-2 text-sm leading-6 text-stone-600">{excerpt(job.description)}</p>

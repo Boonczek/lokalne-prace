@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactBlock } from "@/components/contact-block";
+import { JobImage } from "@/components/job-image";
 import { StatusBanner } from "@/components/status-banner";
-import { formatJobDate } from "@/lib/format";
+import { formatJobDate, formatJobPrice } from "@/lib/format";
 import { fetchActiveJob, getSupabaseConfigMessage } from "@/lib/supabase";
 
 type JobDetailPageProps = {
@@ -77,7 +78,8 @@ async function JobDetailContent({ params }: JobDetailPageProps) {
           <span className="text-sm text-stone-500">{job.location}</span>
         </div>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-stone-900">{job.title}</h1>
-        <p className="mt-3 text-lg font-semibold text-emerald-800">{job.price}</p>
+        <p className="mt-3 text-lg font-semibold text-emerald-800">{formatJobPrice(job.price)}</p>
+        {job.image_url ? <JobImage src={job.image_url} alt={job.title} variant="full" /> : null}
         <p className="mt-5 whitespace-pre-wrap text-base leading-7 text-stone-700">{job.description}</p>
         <p className="mt-6 text-sm text-stone-500">
           Dodano {formatJobDate(job.created_at)}
