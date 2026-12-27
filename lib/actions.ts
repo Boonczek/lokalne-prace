@@ -2,15 +2,34 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isAdminAuthenticated, passwordMatches, setAdminSession, clearAdminSession } from "@/lib/admin-auth";
 import { isJobCategory } from "@/lib/categories";
 import { isJobCommune } from "@/lib/communes";
+import { isListingType } from "@/lib/listing-types";
+import { createManageToken, hashManageToken, isManageToken } from "@/lib/manage-token";
+import { deleteJobImage } from "@/lib/storage-admin";
 import {
+  createSupabaseAdminClient,
   createSupabaseClient,
   getSupabaseConfigMessage,
   JOB_IMAGES_BUCKET,
 } from "@/lib/supabase";
 
 export type CreateJobState = {
+  error: string | null;
+};
+
+export type ReportJobState = {
+  error: string | null;
+  success: boolean;
+};
+
+export type ManageJobState = {
+  error: string | null;
+  success: string | null;
+};
+
+export type AdminLoginState = {
   error: string | null;
 };
 
@@ -54,6 +73,15 @@ function imageExtension(file: File): string {
   return "jpg";
 }
 
+function revalidateListingPaths(id?: string) {
+  revalidatePath("/");
+  revalidatePath("/zapisane");
+  revalidatePath("/admin");
+  if (id) {
+    revalidatePath(`/ogloszenie/${id}`);
+  }
+}
+
 export async function createJob(
   _prevState: CreateJobState,
   formData: FormData,
@@ -66,6 +94,7 @@ export async function createJob(
   const title = readField(formData, "title");
   const description = readField(formData, "description");
   const category = readField(formData, "category");
+  const listingType = readField(formData, "listing_type");
   const commune = readField(formData, "commune");
   const location = readField(formData, "location");
   const price = readField(formData, "price");
@@ -78,6 +107,10 @@ export async function createJob(
 
   if (description.length < 10 || description.length > 2000) {
     return { error: "Opis powinien mieć od 10 do 2000 znaków." };
+  }
+
+  if (!isListingType(listingType)) {
+    return { error: "Wybierz, czy szukasz pomocy, czy ją oferujesz." };
   }
 
   if (!isJobCategory(category)) {
@@ -139,29 +172,186 @@ export async function createJob(
     imageUrl = publicUrlData.publicUrl;
   }
 
+  const manageToken = createManageToken();
   const { data, error } = await supabase
     .from("jobs")
     .insert({
       title,
       description,
       category,
+      listing_type: listingType,
       commune,
       location,
       price,
       contact,
       image_url: imageUrl,
+      manage_token_hash: hashManageToken(manageToken),
       active: true,
     })
     .select("id")
     .single();
 
   if (error || !data?.id) {
+    if (imageUrl) {
+      await deleteJobImage(imageUrl);
+    }
+
     return {
       error:
-        "Nie udało się dodać ogłoszenia. Sprawdź, czy tabela jobs istnieje i czy włączone są publiczne uprawnienia INSERT.",
+        "Nie udało się dodać ogłoszenia. Sprawdź, czy tabela jobs istnieje, czy uruchomiono migrację zarządzania i czy włączone są publiczne uprawnienia INSERT.",
     };
   }
 
-  revalidatePath("/");
-  redirect(`/ogloszenie/${data.id}`);
+  revalidateListingPaths(data.id);
+  redirect(`/zarzadzaj/${manageToken}?nowe=1`);
+}
+
+export async function finishManagedJob(
+  _prevState: ManageJobState,
+  formData: FormData,
+): Promise<ManageJobState> {
+  const supabase = createSupabaseClient();
+  if (!supabase) {
+    return { error: getSupabaseConfigMessage(), success: null };
+  }
+
+  const token = readField(formData, "token");
+  if (!isManageToken(token)) {
+    return { error: "Nieprawidłowy link zarządzania.", success: null };
+  }
+
+  const { data, error } = await supabase.rpc("finish_managed_job", { p_token: token });
+  if (error) {
+    return {
+      error: "Nie udało się zakończyć ogłoszenia. Uruchom migrację zarządzania w Supabase.",
+      success: null,
+    };
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.id) {
+    return { error: "To ogłoszenie jest już zakończone albo link jest nieprawidłowy.", success: null };
+  }
+
+  await deleteJobImage(row.image_url);
+  if (row.image_url) {
+    const admin = createSupabaseAdminClient();
+    if (admin) {
+      await admin.from("jobs").update({ image_url: null }).eq("id", row.id);
+    }
+  }
+
+  revalidateListingPaths(row.id);
+  revalidatePath(`/zarzadzaj/${token}`);
+  return { error: null, success: "Ogłoszenie zostało zakończone i zniknęło z tablicy." };
+}
+
+export async function refreshManagedJob(
+  _prevState: ManageJobState,
+  formData: FormData,
+): Promise<ManageJobState> {
+  const supabase = createSupabaseClient();
+  if (!supabase) {
+    return { error: getSupabaseConfigMessage(), success: null };
+  }
+
+  const token = readField(formData, "token");
+  if (!isManageToken(token)) {
+    return { error: "Nieprawidłowy link zarządzania.", success: null };
+  }
+
+  const { data, error } = await supabase.rpc("refresh_managed_job", { p_token: token });
+  if (error) {
+    return {
+      error: "Nie udało się odświeżyć ogłoszenia. Uruchom migrację zarządzania w Supabase.",
+      success: null,
+    };
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.id) {
+    return {
+      error: "Nie można odświeżyć zakończonego ogłoszenia albo link jest nieprawidłowy.",
+      success: null,
+    };
+  }
+
+  revalidateListingPaths(row.id);
+  revalidatePath(`/zarzadzaj/${token}`);
+  return { error: null, success: "Ogłoszenie zostało odświeżone na kolejne 14 dni." };
+}
+
+export async function reportJob(
+  _prevState: ReportJobState,
+  formData: FormData,
+): Promise<ReportJobState> {
+  const supabase = createSupabaseClient();
+  if (!supabase) {
+    return { error: getSupabaseConfigMessage(), success: false };
+  }
+
+  const listingId = readField(formData, "listing_id");
+  const reason = readField(formData, "reason");
+
+  if (!listingId) {
+    return { error: "Brak ogłoszenia do zgłoszenia.", success: false };
+  }
+
+  if (reason.length < 5 || reason.length > 500) {
+    return { error: "Opisz powód zgłoszenia (od 5 do 500 znaków).", success: false };
+  }
+
+  const { error } = await supabase.from("reports").insert({
+    listing_id: listingId,
+    reason,
+  });
+
+  if (error) {
+    return {
+      error: "Nie udało się zapisać zgłoszenia. Sprawdź, czy tabela reports istnieje w Supabase.",
+      success: false,
+    };
+  }
+
+  revalidatePath("/admin");
+  return { error: null, success: true };
+}
+
+export async function loginAdmin(
+  _prevState: AdminLoginState,
+  formData: FormData,
+): Promise<AdminLoginState> {
+  const password = readField(formData, "password");
+  if (!passwordMatches(password)) {
+    return { error: "Nieprawidłowe hasło albo brak ADMIN_PASSWORD w konfiguracji." };
+  }
+
+  await setAdminSession();
+  redirect("/admin");
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await clearAdminSession();
+  redirect("/admin");
+}
+
+export async function deleteAdminJob(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthenticated())) {
+    redirect("/admin");
+  }
+
+  const admin = createSupabaseAdminClient();
+  const id = readField(formData, "id");
+  if (!admin || !id) {
+    redirect("/admin");
+  }
+
+  const { data } = await admin.from("jobs").select("id, image_url").eq("id", id).maybeSingle();
+  if (data?.image_url) {
+    await deleteJobImage(data.image_url);
+  }
+
+  await admin.from("jobs").delete().eq("id", id);
+  revalidateListingPaths(id);
+  redirect("/admin");
 }

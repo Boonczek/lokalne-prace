@@ -21,6 +21,9 @@ export function SiteFooter() {
           <Link href="/" className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900">
             Przeglądaj ogłoszenia
           </Link>
+          <Link href="/zapisane" className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900">
+            Zapisane ogłoszenia
+          </Link>
         </div>
       </div>
     </footer>

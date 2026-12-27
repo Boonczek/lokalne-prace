@@ -4,6 +4,7 @@ import { CategoryFilter } from "@/components/category-filter";
 import { JobCard } from "@/components/job-card";
 import { JobSearchFilters } from "@/components/job-search-filters";
 import { JobsSkeleton } from "@/components/jobs-skeleton";
+import { ListingTypeTabs } from "@/components/listing-type-tabs";
 import { StatusBanner } from "@/components/status-banner";
 import {
   filterJobs,
@@ -19,7 +20,18 @@ type HomePageProps = {
     q?: string | string[];
     miejscowosc?: string | string[];
     gmina?: string | string[];
+    typ?: string | string[];
+    sortuj?: string | string[];
   }>;
+};
+
+const EMPTY_QUERY: HomeQuery = {
+  kategoria: "Wszystkie",
+  q: "",
+  miejscowosc: "",
+  gmina: "wszystkie",
+  typ: "wszystkie",
+  sortuj: "najnowsze",
 };
 
 export default function HomePage({ searchParams }: HomePageProps) {
@@ -55,21 +67,19 @@ export default function HomePage({ searchParams }: HomePageProps) {
   );
 }
 
-function FilterBar({
-  query,
-  town,
-  commune,
-  category,
-}: {
-  query: string;
-  town: string;
-  commune: HomeQuery["gmina"];
-  category: HomeQuery["kategoria"];
-}) {
+function FilterBar({ query }: { query: HomeQuery }) {
   return (
     <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-      <JobSearchFilters query={query} town={town} commune={commune} category={category} />
-      <CategoryFilter active={category} query={query} town={town} commune={commune} />
+      <ListingTypeTabs query={query} />
+      <JobSearchFilters
+        query={query.q}
+        town={query.miejscowosc}
+        commune={query.gmina}
+        category={query.kategoria}
+        typ={query.typ}
+        sortuj={query.sortuj}
+      />
+      <CategoryFilter active={query.kategoria} query={query} />
     </section>
   );
 }
@@ -77,7 +87,7 @@ function FilterBar({
 function HomeFallback() {
   return (
     <>
-      <FilterBar query="" town="" commune="wszystkie" category="Wszystkie" />
+      <FilterBar query={EMPTY_QUERY} />
       <JobsSkeleton />
     </>
   );
@@ -91,12 +101,7 @@ async function HomeContent({ searchParams }: HomePageProps) {
 
   return (
     <>
-      <FilterBar
-        query={query.q}
-        town={query.miejscowosc}
-        commune={query.gmina}
-        category={query.kategoria}
-      />
+      <FilterBar query={query} />
       <JobsPanel result={result} query={query} />
     </>
   );
