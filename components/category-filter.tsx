@@ -13,7 +13,7 @@ type CategoryFilterProps = {
 export function CategoryFilter({
   active,
   query = "",
-  town = "wszystkie",
+  town = "",
   commune = "wszystkie",
 }: CategoryFilterProps) {
   return (

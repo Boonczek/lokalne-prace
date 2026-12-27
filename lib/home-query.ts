@@ -10,20 +10,7 @@ import {
 } from "@/lib/communes";
 import type { Job } from "@/lib/supabase";
 
-export const TOWN_FILTERS = [
-  { value: "wszystkie", label: "Cały powiat / wszystkie" },
-  { value: "wolsztyn", label: "Tylko Wolsztyn" },
-  { value: "siedlec", label: "Tylko Siedlec" },
-  { value: "przemet", label: "Tylko Przemęt" },
-] as const;
-
-export type TownFilter = (typeof TOWN_FILTERS)[number]["value"];
-
-const TOWN_MATCHERS: Record<Exclude<TownFilter, "wszystkie">, string[]> = {
-  wolsztyn: ["wolsztyn"],
-  siedlec: ["siedlec"],
-  przemet: ["przemęt", "przemet"],
-};
+export type TownFilter = string;
 
 export type HomeQuery = {
   kategoria: JobFilter;
@@ -45,13 +32,7 @@ export function parseSearchQuery(value: string | string[] | undefined): string {
 }
 
 export function parseTownFilter(value: string | string[] | undefined): TownFilter {
-  const raw = firstParam(value).trim().toLocaleLowerCase("pl-PL");
-
-  if (raw === "wolsztyn" || raw === "siedlec" || raw === "przemet" || raw === "przemęt") {
-    return raw === "przemęt" ? "przemet" : raw;
-  }
-
-  return "wszystkie";
+  return firstParam(value).trim();
 }
 
 export function parseHomeQuery(params: {
@@ -104,12 +85,12 @@ export function jobMatchesSearch(job: Job, query: string): boolean {
 }
 
 export function jobMatchesTown(job: Job, town: TownFilter): boolean {
-  if (town === "wszystkie") {
+  const needle = foldPolish(town.trim());
+  if (!needle) {
     return true;
   }
 
-  const location = foldPolish(job.location);
-  return TOWN_MATCHERS[town].some((name) => location.includes(foldPolish(name)));
+  return foldPolish(job.location).includes(needle);
 }
 
 export function jobMatchesCommune(job: Job, commune: CommuneFilter): boolean {
@@ -133,7 +114,7 @@ export function hasActiveListFilters(query: HomeQuery): boolean {
   return (
     query.kategoria !== "Wszystkie" ||
     Boolean(query.q) ||
-    query.miejscowosc !== "wszystkie" ||
+    Boolean(query.miejscowosc.trim()) ||
     query.gmina !== "wszystkie"
   );
 }
@@ -142,7 +123,7 @@ export function buildHomeHref(query: Partial<HomeQuery> = {}): string {
   const params = new URLSearchParams();
   const categorySlug = query.kategoria ? categoryToSlug(query.kategoria) : null;
   const search = query.q?.trim() ?? "";
-  const town = query.miejscowosc ?? "wszystkie";
+  const town = query.miejscowosc?.trim() ?? "";
   const commune = query.gmina ?? "wszystkie";
 
   if (categorySlug) {
@@ -153,7 +134,7 @@ export function buildHomeHref(query: Partial<HomeQuery> = {}): string {
     params.set("q", search);
   }
 
-  if (town !== "wszystkie") {
+  if (town) {
     params.set("miejscowosc", town);
   }
 
