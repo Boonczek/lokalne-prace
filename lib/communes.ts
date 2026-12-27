@@ -54,3 +54,14 @@ export function formatJobLocation(location: string, commune?: string | null): st
 
   return `${town} (${gmina})`;
 }
+
+export function formatCardLocation(location: string, commune?: string | null): string {
+  const town = location.trim();
+  const gmina = commune?.trim();
+
+  if (!gmina) {
+    return town;
+  }
+
+  return `${town}, ${gmina}`;
+}

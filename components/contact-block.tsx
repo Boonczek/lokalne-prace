@@ -20,7 +20,7 @@ export function ContactBlock({ contact, title }: ContactBlockProps) {
   const message = listingContactMessage(title);
 
   return (
-    <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
+    <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
         Kontakt
       </p>

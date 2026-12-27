@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { CategoryFilter } from "@/components/category-filter";
 import { JobCard } from "@/components/job-card";
@@ -23,15 +24,28 @@ type HomePageProps = {
 
 export default function HomePage({ searchParams }: HomePageProps) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <section className="rounded-[2rem] bg-emerald-900 px-5 py-7 text-white shadow-sm sm:px-8 sm:py-10">
-        <p className="text-sm font-medium text-emerald-100">Sąsiedzka tablica ogłoszeń</p>
-        <h1 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Znajdź pomoc albo zleć drobną pracę w okolicy
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/90 sm:text-base">
-          Przeglądaj aktywne ogłoszenia, szukaj po treści, filtruj po kategorii, gminie i miejscowości, a potem dodaj własne zlecenie w kilka chwil.
-        </p>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+      <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-gradient-to-br from-emerald-50 via-white to-stone-100 px-5 py-5 shadow-sm sm:px-7 sm:py-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, rgb(120 113 108 / 0.18) 1px, transparent 0)",
+            backgroundSize: "18px 18px",
+          }}
+        />
+        <div className="relative">
+          <p className="inline-flex rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-semibold text-emerald-900">
+            Powiat Wolsztyński • Wolsztyn, Siedlec, Przemęt
+          </p>
+          <h1 className="mt-3 max-w-xl text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+            Drobne prace w okolicy
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
+            Znajdź pomoc albo zleć pracę sąsiadom. Filtruj listę i dodaj ogłoszenie w kilka chwil.
+          </p>
+        </div>
       </section>
 
       <Suspense fallback={<HomeFallback />}>
@@ -41,11 +55,29 @@ export default function HomePage({ searchParams }: HomePageProps) {
   );
 }
 
+function FilterBar({
+  query,
+  town,
+  commune,
+  category,
+}: {
+  query: string;
+  town: string;
+  commune: HomeQuery["gmina"];
+  category: HomeQuery["kategoria"];
+}) {
+  return (
+    <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+      <JobSearchFilters query={query} town={town} commune={commune} category={category} />
+      <CategoryFilter active={category} query={query} town={town} commune={commune} />
+    </section>
+  );
+}
+
 function HomeFallback() {
   return (
     <>
-      <JobSearchFilters query="" town="" commune="wszystkie" category="Wszystkie" />
-      <CategoryFilter active="Wszystkie" />
+      <FilterBar query="" town="" commune="wszystkie" category="Wszystkie" />
       <JobsSkeleton />
     </>
   );
@@ -59,24 +91,18 @@ async function HomeContent({ searchParams }: HomePageProps) {
 
   return (
     <>
-      <JobSearchFilters
+      <FilterBar
         query={query.q}
         town={query.miejscowosc}
         commune={query.gmina}
         category={query.kategoria}
-      />
-      <CategoryFilter
-        active={query.kategoria}
-        query={query.q}
-        town={query.miejscowosc}
-        commune={query.gmina}
       />
       <JobsPanel result={result} query={query} />
     </>
   );
 }
 
-function JobsPanel({
+async function JobsPanel({
   result,
   query,
 }: {
@@ -114,10 +140,13 @@ function JobsPanel({
     );
   }
 
+  await io();
+  const now = new Date();
+
   return (
-    <section className="grid gap-4 sm:grid-cols-2">
+    <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {jobs.map((job) => (
-        <JobCard key={job.id} job={job} />
+        <JobCard key={job.id} job={job} now={now} />
       ))}
     </section>
   );

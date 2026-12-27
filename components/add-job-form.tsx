@@ -18,7 +18,7 @@ export function AddJobForm({ configured }: AddJobFormProps) {
   const [state, formAction, pending] = useActionState(createJob, initialState);
 
   return (
-    <form action={formAction} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+    <form action={formAction} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
       <label className="block text-sm font-medium text-stone-800">
         Tytuł
         <input

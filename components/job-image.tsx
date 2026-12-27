@@ -9,15 +9,13 @@ type JobImageProps = {
 export function JobImage({ src, alt, variant }: JobImageProps) {
   if (variant === "thumb") {
     return (
-      <div className="relative mb-3 h-36 overflow-hidden rounded-2xl bg-stone-100">
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes="(max-width: 640px) 100vw, 50vw"
-          className="object-cover"
-        />
-      </div>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        className="object-cover"
+      />
     );
   }
 

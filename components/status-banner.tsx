@@ -12,7 +12,7 @@ export function StatusBanner({ title, message, tone = "warning" }: StatusBannerP
   } as const;
 
   return (
-    <div className={`rounded-3xl border px-5 py-6 shadow-sm ${tones[tone]}`}>
+    <div className={`rounded-2xl border px-5 py-6 shadow-sm ${tones[tone]}`}>
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="mt-2 text-sm leading-6 opacity-90">{message}</p>
     </div>
