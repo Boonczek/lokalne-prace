@@ -240,6 +240,7 @@ export async function fetchAdminJobs(): Promise<JobsResult> {
     .order("created_at", { ascending: false });
 
   if (error) {
+    console.error("Admin fetch error:", error);
     return { status: "error", message: friendlyQueryError(error.message) };
   }
 
