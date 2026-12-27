@@ -39,13 +39,16 @@ function readImage(formData: FormData): File | null {
 }
 
 function imageExtension(file: File): string {
+  if (file.type === "image/webp" || file.name.toLowerCase().endsWith(".webp")) {
+    return "webp";
+  }
+
   const fromName = file.name.split(".").pop()?.toLowerCase();
   if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) {
     return fromName === "jpeg" ? "jpg" : fromName;
   }
 
   if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
   if (file.type === "image/gif") return "gif";
   if (file.type === "image/heic" || file.type === "image/heif") return "heic";
   return "jpg";
@@ -119,7 +122,7 @@ export async function createJob(
     const { error: uploadError } = await supabase.storage
       .from(JOB_IMAGES_BUCKET)
       .upload(path, bytes, {
-        contentType: image.type || "image/jpeg",
+        contentType: image.type || (imageExtension(image) === "webp" ? "image/webp" : "image/jpeg"),
         upsert: false,
       });
 
