@@ -1,6 +1,6 @@
 # Lokalne Prace
 
-Lokalna tablica drobnych zleceń z powiatu wolsztyńskiego. Aplikacja pokazuje aktywne ogłoszenia z Supabase, pozwala filtrować je po kategorii i dodać nowe zlecenie.
+Lokalna tablica drobnych zleceń z powiatu wolsztyńskiego. Aplikacja pokazuje aktywne ogłoszenia z Supabase, pozwala szukać po treści, filtrować po kategorii i miejscowości oraz dodać nowe zlecenie.
 
 ## Uruchomienie
 
@@ -25,6 +25,8 @@ Bez tych zmiennych aplikacja nadal się uruchamia i pokazuje komunikat o braku k
 
 ## Strony
 
-- `/` — lista aktywnych ogłoszeń, od najnowszych, z filtrem kategorii
+- `/` — lista aktywnych ogłoszeń, od najnowszych, z wyszukiwaniem oraz filtrami kategorii i miejscowości
 - `/dodaj` — formularz dodawania ogłoszenia, z opcjonalnym zdjęciem
-- `/ogloszenie/[id]` — szczegóły ogłoszenia i kontakt
+- `/ogloszenie/[id]` — szczegóły ogłoszenia, telefon oraz szybki kontakt SMS, WhatsApp i kopiowanie numeru
+
+Aplikacja ma manifest PWA (`/manifest.webmanifest`) z nazwą Lokalne Prace, kolorem motywu i ikonami, więc telefon może zaproponować dodanie jej do ekranu głównego.

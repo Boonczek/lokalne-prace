@@ -1,17 +1,27 @@
 import Link from "next/link";
-import { FILTERS, categoryToSlug, type JobFilter } from "@/lib/categories";
+import { FILTERS, type JobFilter } from "@/lib/categories";
+import { buildHomeHref, type TownFilter } from "@/lib/home-query";
 
 type CategoryFilterProps = {
   active: JobFilter;
+  query?: string;
+  town?: TownFilter;
 };
 
-export function CategoryFilter({ active }: CategoryFilterProps) {
+export function CategoryFilter({
+  active,
+  query = "",
+  town = "wszystkie",
+}: CategoryFilterProps) {
   return (
     <nav aria-label="Filtr kategorii">
       <ul className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => {
-          const slug = categoryToSlug(filter);
-          const href = slug ? `/?kategoria=${slug}` : "/";
+          const href = buildHomeHref({
+            kategoria: filter,
+            q: query,
+            miejscowosc: town,
+          });
           const isActive = filter === active;
 
           return (

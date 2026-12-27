@@ -85,7 +85,7 @@ async function JobDetailContent({ params }: JobDetailPageProps) {
           Dodano {formatJobDate(job.created_at)}
         </p>
       </div>
-      <ContactBlock contact={job.contact} />
+      <ContactBlock contact={job.contact} title={job.title} />
     </article>
   );
 }
