@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-jakarta",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Lokalne Prace",
+    template: "%s · Lokalne Prace",
+  },
+  description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy i inne prace.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="pl" className={`${jakarta.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-[#f6f1e8] font-sans text-stone-900">
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </body>
+    </html>
+  );
+}
