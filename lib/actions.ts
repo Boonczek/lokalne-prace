@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isJobCategory } from "@/lib/categories";
+import { isJobCommune } from "@/lib/communes";
 import {
   createSupabaseClient,
   getSupabaseConfigMessage,
@@ -62,6 +63,7 @@ export async function createJob(
   const title = readField(formData, "title");
   const description = readField(formData, "description");
   const category = readField(formData, "category");
+  const commune = readField(formData, "commune");
   const location = readField(formData, "location");
   const price = readField(formData, "price");
   const contact = readField(formData, "contact");
@@ -79,8 +81,12 @@ export async function createJob(
     return { error: "Wybierz kategorię ogłoszenia." };
   }
 
+  if (!isJobCommune(commune)) {
+    return { error: "Wybierz gminę ogłoszenia." };
+  }
+
   if (location.length < 2 || location.length > 80) {
-    return { error: "Podaj lokalizację (od 2 do 80 znaków)." };
+    return { error: "Podaj miejscowość (od 2 do 80 znaków)." };
   }
 
   if (price.length < 1 || price.length > 40) {
@@ -136,6 +142,7 @@ export async function createJob(
       title,
       description,
       category,
+      commune,
       location,
       price,
       contact,

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lokalne Prace",
     short_name: "Lokalne Prace",
-    description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy i inne prace.",
+    description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy, kosmetyka i inne prace.",
     start_url: "/",
     display: "standalone",
     background_color: "#f6f1e8",

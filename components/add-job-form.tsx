@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { JOB_CATEGORIES } from "@/lib/categories";
+import { JOB_COMMUNES } from "@/lib/communes";
 import { createJob, type CreateJobState } from "@/lib/actions";
 
 const initialState: CreateJobState = { error: null };
@@ -66,13 +67,33 @@ export function AddJobForm({ configured }: AddJobFormProps) {
       </label>
 
       <label className="block text-sm font-medium text-stone-800">
-        Lokalizacja
+        Gmina
+        <select
+          name="commune"
+          required
+          defaultValue=""
+          className={fieldClassName}
+          disabled={!configured || pending}
+        >
+          <option value="" disabled>
+            Wybierz gminę
+          </option>
+          {JOB_COMMUNES.map((commune) => (
+            <option key={commune} value={commune}>
+              {commune}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block text-sm font-medium text-stone-800">
+        Miejscowość
         <input
           name="location"
           required
           minLength={2}
           maxLength={80}
-          placeholder="Np. Wolsztyn, Siedlec"
+          placeholder="np. Wolsztyn, Tuchorza, Kębłowo..."
           className={fieldClassName}
           disabled={!configured || pending}
         />

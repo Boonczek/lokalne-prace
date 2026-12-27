@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { FILTERS, type JobFilter } from "@/lib/categories";
+import type { CommuneFilter } from "@/lib/communes";
 import { buildHomeHref, type TownFilter } from "@/lib/home-query";
 
 type CategoryFilterProps = {
   active: JobFilter;
   query?: string;
   town?: TownFilter;
+  commune?: CommuneFilter;
 };
 
 export function CategoryFilter({
   active,
   query = "",
   town = "wszystkie",
+  commune = "wszystkie",
 }: CategoryFilterProps) {
   return (
     <nav aria-label="Filtr kategorii">
@@ -21,6 +24,7 @@ export function CategoryFilter({
             kategoria: filter,
             q: query,
             miejscowosc: town,
+            gmina: commune,
           });
           const isActive = filter === active;
 

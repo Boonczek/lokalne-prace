@@ -17,6 +17,7 @@ type HomePageProps = {
     kategoria?: string | string[];
     q?: string | string[];
     miejscowosc?: string | string[];
+    gmina?: string | string[];
   }>;
 };
 
@@ -29,7 +30,7 @@ export default function HomePage({ searchParams }: HomePageProps) {
           Znajdź pomoc albo zleć drobną pracę w okolicy
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/90 sm:text-base">
-          Przeglądaj aktywne ogłoszenia, szukaj po treści, filtruj po kategorii i miejscowości, a potem dodaj własne zlecenie w kilka chwil.
+          Przeglądaj aktywne ogłoszenia, szukaj po treści, filtruj po kategorii, gminie i miejscowości, a potem dodaj własne zlecenie w kilka chwil.
         </p>
       </section>
 
@@ -43,7 +44,7 @@ export default function HomePage({ searchParams }: HomePageProps) {
 function HomeFallback() {
   return (
     <>
-      <JobSearchFilters query="" town="wszystkie" category="Wszystkie" />
+      <JobSearchFilters query="" town="wszystkie" commune="wszystkie" category="Wszystkie" />
       <CategoryFilter active="Wszystkie" />
       <JobsSkeleton />
     </>
@@ -61,12 +62,14 @@ async function HomeContent({ searchParams }: HomePageProps) {
       <JobSearchFilters
         query={query.q}
         town={query.miejscowosc}
+        commune={query.gmina}
         category={query.kategoria}
       />
       <CategoryFilter
         active={query.kategoria}
         query={query.q}
         town={query.miejscowosc}
+        commune={query.gmina}
       />
       <JobsPanel result={result} query={query} />
     </>
@@ -125,24 +128,8 @@ function emptyJobsMessage(query: HomeQuery, noJobsAtAll: boolean): string {
     return "Na razie nie ma aktywnych ogłoszeń. Dodaj pierwsze zlecenie.";
   }
 
-  if (query.q && query.miejscowosc !== "wszystkie" && query.kategoria !== "Wszystkie") {
-    return `Brak ogłoszeń dla „${query.q}” w kategorii ${query.kategoria} i wybranej miejscowości.`;
-  }
-
-  if (query.q) {
-    return `Brak ogłoszeń pasujących do „${query.q}”.`;
-  }
-
-  if (query.miejscowosc !== "wszystkie" && query.kategoria !== "Wszystkie") {
-    return `Brak aktywnych ogłoszeń w kategorii ${query.kategoria} i wybranej miejscowości.`;
-  }
-
-  if (query.miejscowosc !== "wszystkie") {
-    return "Brak aktywnych ogłoszeń w wybranej miejscowości.";
-  }
-
-  if (query.kategoria !== "Wszystkie") {
-    return `Brak aktywnych ogłoszeń w kategorii ${query.kategoria}.`;
+  if (hasActiveListFilters(query)) {
+    return "Brak ogłoszeń pasujących do wybranych filtrów.";
   }
 
   return "Na razie nie ma aktywnych ogłoszeń. Dodaj pierwsze zlecenie.";

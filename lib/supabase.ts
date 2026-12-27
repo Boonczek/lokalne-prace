@@ -7,6 +7,7 @@ export type Job = {
   description: string;
   category: JobCategory;
   location: string;
+  commune: string | null;
   price: string;
   contact: string;
   image_url: string | null;
@@ -17,7 +18,7 @@ export type Job = {
 export const JOB_IMAGES_BUCKET = "job-images";
 
 const JOB_SELECT =
-  "id, title, description, category, location, price, contact, image_url, created_at, active";
+  "id, title, description, category, location, commune, price, contact, image_url, created_at, active";
 
 export type JobsResult =
   | { status: "unconfigured" }
@@ -69,6 +70,10 @@ function friendlyQueryError(errorMessage: string): string {
 
   if (lower.includes("image_url")) {
     return "Brak kolumny image_url w tabeli jobs. Uruchom plik supabase/migrate-image-url.sql w edytorze SQL.";
+  }
+
+  if (lower.includes("commune")) {
+    return "Brak kolumny commune w tabeli jobs. Uruchom plik supabase/migrate-commune-categories.sql w edytorze SQL.";
   }
 
   if (lower.includes("invalid api key") || lower.includes("jwt")) {

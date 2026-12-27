@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     default: "Lokalne Prace",
     template: "%s · Lokalne Prace",
   },
-  description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy i inne prace.",
+  description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy, kosmetyka i inne prace.",
   applicationName: "Lokalne Prace",
   appleWebApp: {
     capable: true,

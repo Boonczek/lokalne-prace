@@ -1,4 +1,14 @@
-export const JOB_CATEGORIES = ["Ogród", "Sprzątanie", "Naprawy", "Inne"] as const;
+export const JOB_CATEGORIES = [
+  "Ogród",
+  "Sprzątanie",
+  "Naprawy",
+  "Kosmetyka",
+  "Zwierzęta",
+  "Opieka",
+  "Transport",
+  "Korepetycje",
+  "Inne",
+] as const;
 
 export type JobCategory = (typeof JOB_CATEGORIES)[number];
 
@@ -10,6 +20,11 @@ export const CATEGORY_SLUGS: Record<JobCategory, string> = {
   Ogród: "ogrod",
   Sprzątanie: "sprzatanie",
   Naprawy: "naprawy",
+  Kosmetyka: "kosmetyka",
+  Zwierzęta: "zwierzeta",
+  Opieka: "opieka",
+  Transport: "transport",
+  Korepetycje: "korepetycje",
   Inne: "inne",
 };
 
@@ -17,6 +32,11 @@ const SLUG_TO_CATEGORY: Record<string, JobCategory> = {
   ogrod: "Ogród",
   sprzatanie: "Sprzątanie",
   naprawy: "Naprawy",
+  kosmetyka: "Kosmetyka",
+  zwierzeta: "Zwierzęta",
+  opieka: "Opieka",
+  transport: "Transport",
+  korepetycje: "Korepetycje",
   inne: "Inne",
 };
 

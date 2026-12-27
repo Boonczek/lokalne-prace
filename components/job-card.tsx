@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { JobImage } from "@/components/job-image";
+import { formatJobLocation } from "@/lib/communes";
 import { excerpt, formatJobDate, formatJobPrice } from "@/lib/format";
 import type { Job } from "@/lib/supabase";
 
@@ -7,6 +8,11 @@ const CATEGORY_STYLES: Record<Job["category"], string> = {
   Ogród: "bg-emerald-100 text-emerald-900",
   Sprzątanie: "bg-sky-100 text-sky-900",
   Naprawy: "bg-amber-100 text-amber-950",
+  Kosmetyka: "bg-rose-100 text-rose-900",
+  Zwierzęta: "bg-orange-100 text-orange-950",
+  Opieka: "bg-violet-100 text-violet-900",
+  Transport: "bg-indigo-100 text-indigo-900",
+  Korepetycje: "bg-teal-100 text-teal-900",
   Inne: "bg-stone-200 text-stone-800",
 };
 
@@ -32,7 +38,7 @@ export function JobCard({ job }: JobCardProps) {
       <h2 className="mt-3 text-lg font-semibold tracking-tight text-stone-900">{job.title}</h2>
       <p className="mt-2 text-sm leading-6 text-stone-600">{excerpt(job.description)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
-        <span>{job.location}</span>
+        <span>{formatJobLocation(job.location, job.commune)}</span>
         <span aria-hidden="true">•</span>
         <time dateTime={job.created_at}>{formatJobDate(job.created_at)}</time>
       </div>
