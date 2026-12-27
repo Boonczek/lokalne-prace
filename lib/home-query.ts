@@ -8,6 +8,12 @@ import {
   parseCommuneFilter,
   type CommuneFilter,
 } from "@/lib/communes";
+import {
+  listingTypeFilterToName,
+  parseListingTypeFilter,
+  type ListingTypeFilter,
+} from "@/lib/listing-types";
+import { parseJobSort, parseNumericPrice, type JobSort } from "@/lib/sort";
 import type { Job } from "@/lib/supabase";
 
 export type TownFilter = string;
@@ -17,6 +23,8 @@ export type HomeQuery = {
   q: string;
   miejscowosc: TownFilter;
   gmina: CommuneFilter;
+  typ: ListingTypeFilter;
+  sortuj: JobSort;
 };
 
 function firstParam(value: string | string[] | undefined): string {
@@ -40,12 +48,16 @@ export function parseHomeQuery(params: {
   q?: string | string[];
   miejscowosc?: string | string[];
   gmina?: string | string[];
+  typ?: string | string[];
+  sortuj?: string | string[];
 }): HomeQuery {
   return {
     kategoria: parseCategoryFilter(params.kategoria),
     q: parseSearchQuery(params.q),
     miejscowosc: parseTownFilter(params.miejscowosc),
     gmina: parseCommuneFilter(params.gmina),
+    typ: parseListingTypeFilter(params.typ),
+    sortuj: parseJobSort(params.sortuj),
   };
 }
 
@@ -101,12 +113,55 @@ export function jobMatchesCommune(job: Job, commune: CommuneFilter): boolean {
   return job.commune === communeFilterToName(commune);
 }
 
+export function jobMatchesListingType(job: Job, typ: ListingTypeFilter): boolean {
+  const listingType = listingTypeFilterToName(typ);
+  if (!listingType) {
+    return true;
+  }
+
+  return job.listing_type === listingType;
+}
+
+export function sortJobs(jobs: Job[], sort: JobSort): Job[] {
+  const copy = [...jobs];
+
+  if (sort === "najnowsze") {
+    return copy.sort(
+      (left, right) =>
+        new Date(right.refreshed_at).getTime() - new Date(left.refreshed_at).getTime(),
+    );
+  }
+
+  return copy.sort((left, right) => {
+    const leftPrice = parseNumericPrice(left.price);
+    const rightPrice = parseNumericPrice(right.price);
+
+    if (leftPrice === null && rightPrice === null) {
+      return new Date(right.refreshed_at).getTime() - new Date(left.refreshed_at).getTime();
+    }
+
+    if (leftPrice === null) {
+      return 1;
+    }
+
+    if (rightPrice === null) {
+      return -1;
+    }
+
+    return sort === "najwyzsza" ? rightPrice - leftPrice : leftPrice - rightPrice;
+  });
+}
+
 export function filterJobs(jobs: Job[], query: HomeQuery): Job[] {
-  return jobs.filter(
-    (job) =>
-      jobMatchesSearch(job, query.q) &&
-      jobMatchesTown(job, query.miejscowosc) &&
-      jobMatchesCommune(job, query.gmina),
+  return sortJobs(
+    jobs.filter(
+      (job) =>
+        jobMatchesSearch(job, query.q) &&
+        jobMatchesTown(job, query.miejscowosc) &&
+        jobMatchesCommune(job, query.gmina) &&
+        jobMatchesListingType(job, query.typ),
+    ),
+    query.sortuj,
   );
 }
 
@@ -115,7 +170,8 @@ export function hasActiveListFilters(query: HomeQuery): boolean {
     query.kategoria !== "Wszystkie" ||
     Boolean(query.q) ||
     Boolean(query.miejscowosc.trim()) ||
-    query.gmina !== "wszystkie"
+    query.gmina !== "wszystkie" ||
+    query.typ !== "wszystkie"
   );
 }
 
@@ -125,6 +181,8 @@ export function buildHomeHref(query: Partial<HomeQuery> = {}): string {
   const search = query.q?.trim() ?? "";
   const town = query.miejscowosc?.trim() ?? "";
   const commune = query.gmina ?? "wszystkie";
+  const typ = query.typ ?? "wszystkie";
+  const sortuj = query.sortuj ?? "najnowsze";
 
   if (categorySlug) {
     params.set("kategoria", categorySlug);
@@ -140,6 +198,14 @@ export function buildHomeHref(query: Partial<HomeQuery> = {}): string {
 
   if (commune !== "wszystkie") {
     params.set("gmina", commune);
+  }
+
+  if (typ !== "wszystkie") {
+    params.set("typ", typ);
+  }
+
+  if (sortuj !== "najnowsze") {
+    params.set("sortuj", sortuj);
   }
 
   const serialized = params.toString();

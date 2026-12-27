@@ -1,23 +1,35 @@
 import { categoryToSlug, type JobFilter } from "@/lib/categories";
 import { COMMUNE_FILTERS, type CommuneFilter } from "@/lib/communes";
 import type { TownFilter } from "@/lib/home-query";
+import type { ListingTypeFilter } from "@/lib/listing-types";
+import { JOB_SORT_OPTIONS, type JobSort } from "@/lib/sort";
 
 type JobSearchFiltersProps = {
   query: string;
   town: TownFilter;
   commune: CommuneFilter;
   category: JobFilter;
+  typ: ListingTypeFilter;
+  sortuj: JobSort;
 };
 
 const fieldClassName =
   "mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-900 outline-none transition focus:border-emerald-700 focus:bg-white focus:ring-2 focus:ring-emerald-700/20";
 
-export function JobSearchFilters({ query, town, commune, category }: JobSearchFiltersProps) {
+export function JobSearchFilters({
+  query,
+  town,
+  commune,
+  category,
+  typ,
+  sortuj,
+}: JobSearchFiltersProps) {
   const categorySlug = categoryToSlug(category);
 
   return (
     <form action="/" method="get" className="space-y-3">
       {categorySlug ? <input type="hidden" name="kategoria" value={categorySlug} /> : null}
+      {typ !== "wszystkie" ? <input type="hidden" name="typ" value={typ} /> : null}
 
       <label className="block text-sm font-medium text-stone-800">
         Szukaj ogłoszeń
@@ -55,6 +67,17 @@ export function JobSearchFilters({ query, town, commune, category }: JobSearchFi
           />
         </label>
       </div>
+
+      <label className="block text-sm font-medium text-stone-800">
+        Sortowanie
+        <select name="sortuj" defaultValue={sortuj} className={fieldClassName}>
+          {JOB_SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <button
         type="submit"

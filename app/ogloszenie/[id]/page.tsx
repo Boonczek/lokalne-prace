@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContactBlock } from "@/components/contact-block";
+import { FavoriteButton } from "@/components/favorite-button";
 import { JobImage } from "@/components/job-image";
+import { ReportJobForm } from "@/components/report-job-form";
 import { StatusBanner } from "@/components/status-banner";
 import { formatJobLocation } from "@/lib/communes";
 import { formatJobDate, formatJobPrice } from "@/lib/format";
-import { fetchActiveJob, getSupabaseConfigMessage } from "@/lib/supabase";
+import { fetchActiveJob, getSupabaseConfigMessage, isSupabaseConfigured } from "@/lib/supabase";
 
 type JobDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -72,11 +74,17 @@ async function JobDetailContent({ params }: JobDetailPageProps) {
   return (
     <article className="space-y-5">
       <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">
-            {job.category}
-          </span>
-          <span className="text-sm text-stone-500">{formatJobLocation(job.location, job.commune)}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">
+              {job.listing_type}
+            </span>
+            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-800">
+              {job.category}
+            </span>
+            <span className="text-sm text-stone-500">{formatJobLocation(job.location, job.commune)}</span>
+          </div>
+          <FavoriteButton listingId={job.id} />
         </div>
         <h1 className="font-heading mt-4 text-3xl font-semibold tracking-tight text-stone-900">{job.title}</h1>
         <p className="mt-3 text-lg font-semibold text-emerald-800">{formatJobPrice(job.price)}</p>
@@ -87,6 +95,7 @@ async function JobDetailContent({ params }: JobDetailPageProps) {
         </p>
       </div>
       <ContactBlock contact={job.contact} title={job.title} />
+      <ReportJobForm listingId={job.id} configured={isSupabaseConfigured()} />
     </article>
   );
 }

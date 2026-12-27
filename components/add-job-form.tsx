@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import imageCompression from "browser-image-compression";
 import { JOB_CATEGORIES } from "@/lib/categories";
 import { JOB_COMMUNES } from "@/lib/communes";
+import { LISTING_TYPES } from "@/lib/listing-types";
 import { createJob, type CreateJobState } from "@/lib/actions";
 
 const initialState: CreateJobState = { error: null };
@@ -180,6 +181,28 @@ export function AddJobForm({ configured }: AddJobFormProps) {
           disabled={!configured || busy}
         />
       </label>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-stone-800">Typ ogłoszenia</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {LISTING_TYPES.map((listingType) => (
+            <label
+              key={listingType}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm font-medium text-stone-800"
+            >
+              <input
+                type="radio"
+                name="listing_type"
+                value={listingType}
+                required
+                disabled={!configured || busy}
+                className="h-4 w-4 accent-emerald-800"
+              />
+              {listingType}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <label className="block text-sm font-medium text-stone-800">
         Kategoria

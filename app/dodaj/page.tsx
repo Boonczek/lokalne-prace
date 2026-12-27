@@ -15,7 +15,7 @@ export default function AddJobPage() {
       <div>
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-stone-900">Dodaj ogłoszenie</h1>
         <p className="mt-2 text-sm leading-6 text-stone-600">
-          Opisz pracę, wybierz gminę, podaj miejscowość i kontakt. Zdjęcie jest opcjonalne. Ogłoszenie pojawi się na liście od razu po publikacji.
+          Wybierz, czy szukasz pomocy, czy ją oferujesz. Po publikacji dostaniesz prywatny link do zarządzania ogłoszeniem — zapisz go, bo nie da się go odzyskać.
         </p>
       </div>
 
