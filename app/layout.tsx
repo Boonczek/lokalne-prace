@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -15,6 +15,16 @@ export const metadata: Metadata = {
     template: "%s · Lokalne Prace",
   },
   description: "Lokalna tablica drobnych zleceń: ogród, sprzątanie, naprawy i inne prace.",
+  applicationName: "Lokalne Prace",
+  appleWebApp: {
+    capable: true,
+    title: "Lokalne Prace",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#065f46",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
